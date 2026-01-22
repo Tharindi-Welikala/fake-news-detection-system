@@ -7,3 +7,13 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+#Django
+db.sqlite3
+/staticfiles/
+/media/
+*.log
+
+# Machine Learning
+*.pkl
+*.joblib
