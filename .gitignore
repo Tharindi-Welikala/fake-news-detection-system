@@ -1,19 +1,40 @@
+# Virtual environments
 venv/
 .venv/
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
+
+# Environment variables
 .env
+
+# IDEs
 .vscode/
+.idea/
+
+# OS files
 .DS_Store
 Thumbs.db
 
-#Django
+# Data (large files)
+data/
+
+# Machine Learning models
+*.pkl
+*.joblib
+
+# Django
 db.sqlite3
 /staticfiles/
 /media/
 *.log
 
-# Machine Learning
-*.pkl
-*.joblib
+# Build files
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
