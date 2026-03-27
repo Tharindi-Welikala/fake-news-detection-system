@@ -24,6 +24,8 @@ data/
 # Machine Learning models
 *.pkl
 *.joblib
+!webapp/classifier/ml_models/
+!webapp/classifier/ml_models/*.pkl
 
 # Django
 db.sqlite3
