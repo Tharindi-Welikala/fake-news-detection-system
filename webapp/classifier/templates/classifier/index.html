@@ -1,27 +1,273 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Fake News Detector</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'classifier/css/styles.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
-    <h2> Explainable Fake News Detection</h2>
 
-    <form method="POST">
+<!-- NAVBAR -->
+<nav class="navbar-custom" id="navbar">
+    <div class="nav-title">
+        <i class="bi bi-shield-check"></i>
+        Fake News Detector
+    </div>
+    <button class="nav-toggle" id="navToggle">
+        <i class="bi bi-list"></i>
+    </button>
+    <div class="nav-links" id="navLinks">
+        <a href="#how-it-works">How it Works</a>
+        <a href="#history">History</a>
+        <a href="#about">About</a>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main-container">
+
+    <div class="hero-text">
+        <h1>Is it real or fake?</h1>
+        <p>Paste any news article and the ML model will analyse it instantly.</p>
+    </div>
+
+    <form method="POST" id="newsForm">
         {% csrf_token %}
-        <textarea name="news_text" rows="6" cols="60" required></textarea><br><br>
-        <button type="submit">Check News</button>
+        <div class="textarea-wrapper">
+            <textarea
+                name="news_text"
+                id="newsText"
+                placeholder="Paste your news article here..."
+                required>{% if request.method == "POST" %}{{ request.POST.news_text }}{% endif %}</textarea>
+            <div class="progress-bar-inline" id="progressBar"></div>
+        </div>
+
+        <div class="form-bottom">
+            <span class="char-count" id="charCount">0 characters</span>
+            <button type="submit" class="search-btn" id="submitBtn">
+                <i class="bi bi-search" id="btnIcon"></i>
+                <span id="btnText">Analyse</span>
+            </button>
+        </div>
     </form>
 
+    <!-- RESULT -->
     {% if prediction %}
-        <h3>Prediction: {{ prediction }}</h3>
-        <p>Confidence: {{ confidence }}%</p>
+    <div class="result-card" id="resultCard">
 
-        <p><b>Important Keywords:</b></p>
-        <ul>
+        <div class="result-header">
+            <span class="badge-verdict {% if prediction == 'Fake' %}badge-fake{% else %}badge-real{% endif %}">
+                {{ prediction }}
+            </span>
+            <span class="result-sub">classified with high confidence</span>
+        </div>
+
+        <p class="conf-label">Confidence score</p>
+        <p class="conf-value">{{ confidence }}%</p>
+        <div class="meter-track">
+            <div class="meter-fill {% if prediction == 'Fake' %}meter-fake{% else %}meter-real{% endif %}"
+                 id="meterFill"
+                 data-width="{{ confidence }}">
+            </div>
+        </div>
+        <div class="meter-row">
+            <span>0%</span><span>50%</span><span>100%</span>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="stat-n">Words analysed</div>
+                <div class="stat-v">{{ word_count }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-n">Model used</div>
+                <div class="stat-v">LR v1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-n">Response time</div>
+                <div class="stat-v">{{ response_time }}s</div>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <h6 class="kw-heading">Important Keywords</h6>
+        <p class="kw-sub">These words most influenced the prediction</p>
+        <div class="kw-pills">
             {% for word in keywords %}
-                <li>{{ word }}</li>
+            <span class="kw-pill {% if prediction == 'Fake' %}kw-fake{% else %}kw-real{% endif %}">
+                <span class="kw-dot"></span>{{ word }}
+            </span>
             {% endfor %}
-        </ul>
+        </div>
+
+        <div class="disclaimer">
+            <i class="bi bi-info-circle"></i>
+            <p>This system is a decision-support tool. Always verify important news through trusted sources before drawing conclusions.</p>
+        </div>
+
+    </div>
     {% endif %}
+
+</div>
+
+
+<!-- HOW IT WORKS SECTION -->
+<section id="how-it-works" class="info-section">
+    <div class="info-container">
+        <h2 class="section-title">How it Works</h2>
+        <p class="section-sub">Three steps from input to answer</p>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-icon"><i class="bi bi-clipboard-plus"></i></div>
+                <h5>1. Paste your article</h5>
+                <p>Copy and paste any news article or headline into the text area above.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon"><i class="bi bi-cpu"></i></div>
+                <h5>2. AI analyses it</h5>
+                <p>Our Logistic Regression model processes the text using TF-IDF feature extraction to identify patterns.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon"><i class="bi bi-bar-chart-line"></i></div>
+                <h5>3. Get your result</h5>
+                <p>Receive a Fake or Real verdict with a confidence score and the key words that influenced the decision.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- HISTORY SECTION -->
+<section id="history" class="info-section alt-section">
+    <div class="info-container">
+        <h2 class="section-title">History</h2>
+        <p class="section-sub">Your recent checks will appear here</p>
+        <div class="history-empty">
+            <i class="bi bi-clock-history"></i>
+            <p>No history yet. Analyse an article to get started.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ABOUT SECTION -->
+<section id="about" class="info-section">
+    <div class="info-container">
+        <h2 class="section-title">About</h2>
+        <div class="about-grid">
+            <div>
+                <p>This tool was built as a final year research project at Kingston University London. It uses a Logistic Regression classifier trained on over 44,000 labelled news articles using TF-IDF vectorisation.</p>
+                <p style="margin-top:1rem">The system is designed to be lightweight, fast, and explainable — providing not just a verdict but the keywords behind it.</p>
+            </div>
+            <div class="about-stats">
+                <div class="about-stat">
+                    <span class="about-num">98.85%</span>
+                    <span class="about-label">Model accuracy</span>
+                </div>
+                <div class="about-stat">
+                    <span class="about-num">44k+</span>
+                    <span class="about-label">Training articles</span>
+                </div>
+                <div class="about-stat">
+                    <span class="about-num">&lt;1s</span>
+                    <span class="about-label">Avg response time</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <p>Fake News Detector &copy; 2026</p>
+</footer>
+
+
+<script>
+    // ── char counter ──
+    const textarea = document.getElementById("newsText");
+    const charCount = document.getElementById("charCount");
+    textarea.addEventListener("input", function () {
+        charCount.textContent = textarea.value.length + " characters";
+    });
+    if (textarea.value.length > 0) {
+        charCount.textContent = textarea.value.length + " characters";
+    }
+
+    // ── submit: progress bar animation ──
+    const form = document.getElementById("newsForm");
+    const progressBar = document.getElementById("progressBar");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnIcon = document.getElementById("btnIcon");
+    const btnText = document.getElementById("btnText");
+
+    form.addEventListener("submit", function () {
+        // swap button to spinner
+        btnIcon.className = "bi bi-hourglass-split";
+        btnText.textContent = "Analysing...";
+        submitBtn.disabled = true;
+
+        // animate the inline progress bar across the textarea bottom
+        progressBar.style.width = "0%";
+        progressBar.style.opacity = "1";
+        let w = 0;
+        const interval = setInterval(function () {
+            w += 2;
+            progressBar.style.width = w + "%";
+            if (w >= 90) clearInterval(interval);
+        }, 30);
+    });
+
+    // ── sticky navbar shadow on scroll ──
+    window.addEventListener("scroll", function () {
+        const nav = document.getElementById("navbar");
+        if (window.scrollY > 10) {
+            nav.classList.add("scrolled");
+        } else {
+            nav.classList.remove("scrolled");
+        }
+    });
+
+    // ── mobile nav toggle ──
+    document.getElementById("navToggle").addEventListener("click", function () {
+        document.getElementById("navLinks").classList.toggle("open");
+    });
+
+    // ── smooth scroll for nav links ──
+    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            document.getElementById("navLinks").classList.remove("open");
+            const target = document.querySelector(this.getAttribute("href"));
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth" });
+            }
+        });
+    });
+
+    // ── confidence meter ──
+    const meter = document.getElementById("meterFill");
+    if (meter) {
+        meter.style.width = "0%";
+        setTimeout(function () {
+            meter.style.width = meter.dataset.width + "%";
+        }, 300);
+    }
+
+    // ── scroll result into view on page load if prediction exists ──
+    const resultCard = document.getElementById("resultCard");
+    if (resultCard) {
+        setTimeout(function () {
+            resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 200);
+    }
+</script>
+
 </body>
 </html>
